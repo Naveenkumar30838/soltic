@@ -18,7 +18,7 @@ router.get("/chats/:username",requireAuth ,  async(req, res) => {
       updatedAt: chat.updatedAt.toISOString().split("T")[0]   // only the date part
     }));
 
-      res.json({ status: "success", chats: formattedChats });
+      res.json({ staxtus: "success", chats: formattedChats });
   } catch (err) {
     console.log("Chat api error ")
     res.status(500).json({ status: "error" });

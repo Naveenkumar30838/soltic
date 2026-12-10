@@ -1,3 +1,4 @@
+// Schema of the Plan which will be generated when a new trip is added 
 import mongoose from "mongoose";
 
 const planStepSchema = new mongoose.Schema({

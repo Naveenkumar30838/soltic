@@ -1,8 +1,8 @@
+import "dotenv/config";
 import express from "express";
 import session from 'express-session'
 import MongoStore from "connect-mongo";
 import bodyParser from "body-parser";
-import dotenv from 'dotenv'
 import cors from 'cors'
 import {connectMongo , conn} from "./config/db.js";
 import authRoutes from './Routes/authRoutes.js';
@@ -11,7 +11,6 @@ import profileRoutes from './Routes/profileRoutes.js';
 import tripRoutes from './Routes/tripRoutes.js';
 import uploadRouter from "./Routes/uploadRoutes.js";
 
-dotenv.config()
 const app = express();
 
 app.use(express.json());

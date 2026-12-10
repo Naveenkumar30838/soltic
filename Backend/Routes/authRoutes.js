@@ -94,10 +94,13 @@ router.post("/logout", (req, res) => {
       });
     }
 
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.clearCookie("connect.sid", {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      sameSite: isProduction ? "none" : "lax",
+      secure: isProduction,
+      path: "/",
     });
 
     return res.json({
