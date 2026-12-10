@@ -33,7 +33,10 @@ const Signup = () => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg("");
-
+    if (!/^[1-9][0-9]{9}$/.test(formData.mob)) {
+      setErrorMsg("Mobile number must be 10 digits and cannot start with 0.");
+      return;
+    }
     try {
       const response = await axios.post(
         `${BASE_URL}/signup`,
@@ -149,8 +152,10 @@ const Signup = () => {
             value={formData.mob}
             onChange={handleChange}
             required
-            pattern="[0-9]{10}"
-            title="Please enter a valid 10-digit mobile number"
+            maxLength={10}
+            inputMode="numeric"
+            pattern="[1-9][0-9]{9}"
+            title="Please enter a valid 10-digit mobile number (can't start with zero) "
           />
         </div>
 
@@ -179,7 +184,7 @@ const Signup = () => {
           />
         </div>
 
-        {/* ✅ NEW SECTION — BIO */}
+        {/*  NEW SECTION — BIO */}
         <div className="input-group">
           <label htmlFor="bio">Bio</label>
           <textarea
