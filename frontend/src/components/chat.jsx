@@ -18,19 +18,28 @@ export default function Chat() {
 
   const [username, setUsername] = useState(null);   
 
-  // AUTH CHECK + GET USERNAME
-useEffect(() => {
+// AUTH CHECK + GET USERNAME
+  useEffect(() => {
+    let isCancelled = false;
+
     const verifySession = async () => {
       try {
         const res = await axios.get(`${BASE_URL}/auth/`);
+        if (isCancelled) return false;
+
         if (!res.data || res.data.authenticated !== true) {
           console.log("Navigate to login from chat.jsx");
           // return <h1>Not Found</h1>;
-          return navigate("/login");
+          navigate("/login", { replace: true });
+          return false;
         }
         setUsername(res.data.username);    // save username for profile use
+        return true;
       } catch (err) {
-        return navigate("/login");
+        if (!isCancelled) {
+          navigate("/login", { replace: true });
+        }
+        return false;
       }
     };
 
@@ -39,26 +48,49 @@ useEffect(() => {
         const res = await axios.get(`${BASE_URL}/c/${chatId}`, {
           withCredentials: true
         });
-        if(res.data && res.data.status =="chat_not_found"){
+        if (isCancelled) return;
+
+        if (res.data && res.data.status === "not_logged_in") {
+          return navigate("/login", { replace: true });
+        }
+
+        if (res.data && res.data.status == "chat_not_found") {
           //create new chat , with own chatId
           console.log("Chat Not Found");
-          const res2 = await axios.post(`${BASE_URL}/chat/create`)
-          setChatId(res2.data.chatId);
+          const res2 = await axios.post(`${BASE_URL}/chat/create`);
+          if (isCancelled) return;
 
-          navigate(`/chat/${res2.data.chatId}` );
+          if (res2.data && res2.data.status === "chat_created" && res2.data.chatId) {
+            setChatId(res2.data.chatId);
+            navigate(`/chat/${res2.data.chatId}`, { replace: true });
+          } else {
+            return navigate("/login", { replace: true });
+          }
+          return;
         }
 
         if (res.data && res.data.chat) {
-          setresponse(res.data.chat); 
+          setresponse(res.data.chat);
         }
 
       } catch (err) {
         console.error("Failed to load chat history", err);
       }
     };
-    verifySession();
-    getChatHistory();
-  }, []); 
+
+    const init = async () => {
+      const isAuthenticated = await verifySession();
+      if (isAuthenticated && !isCancelled) {
+        await getChatHistory();
+      }
+    };
+
+    init();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
 
   
@@ -117,9 +149,13 @@ const getresponse = async (userMessage) => {
     await getresponse(userMessage);
   };
 
-  const startNewChat = async () => {
+const startNewChat = async () => {
     const res = await axios.post(`${BASE_URL}/chat/create` , {} , {withCredentials:true});
-    navigate(`/chat/${res.data.chatId}` );
+    if (res.data && res.data.status === "chat_created" && res.data.chatId) {
+      navigate(`/chat/${res.data.chatId}` );
+    } else if (res.data && res.data.status === "not_logged_in") {
+      navigate("/login");
+    }
   };
 
   useEffect(() => {

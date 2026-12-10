@@ -26,7 +26,7 @@ router.get("/chats/:username",requireAuth ,  async(req, res) => {
 });
 
 
-router.post('/c/:id', async (req, res) => {
+router.post('/c/:id',requireAuth, async (req, res) => {
   // the frontend has already check that the user is logged in or not , if req comes to this route it means the user is logged in for sure .
   const { message } = req.body;
   const chatId = req.params.id;
@@ -66,7 +66,7 @@ router.post('/c/:id', async (req, res) => {
     });
   }
 });
-router.get("/c/:id", async (req, res) => {
+router.get("/c/:id",requireAuth, async (req, res) => {
   // To get History of that chat (without message)
   try {
     const chatId = req.params.id;
