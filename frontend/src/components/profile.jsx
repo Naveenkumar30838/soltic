@@ -202,10 +202,26 @@ const handleDeleteChat = async (chatId) => {
 
         {/* UPCOMING TRIPS */}
         <div className="trip-section">
-          <h2>Upcoming Trips</h2>
+          <div className="section-header-row">
+            <h2>Upcoming Trips</h2>
+            {upcomingTrips.length > 0 && (
+              <button
+                className="add-trip-icon-btn"
+                onClick={() => navigate("/addTrip")}
+                title="Add Trip"
+              >
+                +
+              </button>
+            )}
+          </div>
 
           {upcomingTrips.length === 0 ? (
-            <p>No upcoming trips.</p>
+            <p
+              className="empty-trip-add"
+              onClick={() => navigate("/addTrip")}
+            >
+              No upcoming trips.
+            </p>
           ) : (
             upcomingTrips.map((trip) => (
               <div key={trip.ID} className="trip-card">

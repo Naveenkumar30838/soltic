@@ -1,79 +1,144 @@
-/* ------- MAIN CONTAINER (unchanged layout) ------- */
-.add-trip-container {
-  width: 100%;
-  font-family: Arial, Helvetica, sans-serif;
-  max-width: 500px;
-  margin: 40px auto;
-  background: rgb(225, 222, 241);
-  padding: 25px 30px;
-  border-radius: 16px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+* {
+  box-sizing: border-box;
 }
 
-/* ------- FORM HEADER ------- */
-.add-trip-container h2 {
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.add-trip-container {
+  width: 92%;
+  max-width: 660px;
+  margin: 45px auto;
+  padding: 30px 34px;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  box-shadow: 0 14px 36px rgba(29, 53, 87, 0.12);
+  animation: slideUp 0.45s ease;
+}
+
+.add-trip-title {
+  margin: 0 0 26px 0;
+  padding: 16px 22px;
+  border-radius: 16px;
   text-align: center;
-  color: #2b4f81;
-  margin-bottom: 18px;
+  color: #ffffff;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 0.5px;
+  background: linear-gradient(135deg, rgba(29, 53, 87, 0.9), rgba(21, 101, 192, 0.85));
+  box-shadow: 0 8px 20px rgba(29, 53, 87, 0.18);
 }
 
-/* ------- FORM INPUTS (colored + animated) ------- */
 .trip-form {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+  display: grid;
+  grid-template-columns: 155px 1fr;
+  align-items: center;
+  gap: 15px 18px;
 }
 
 .trip-form label {
+  font-size: 0.94rem;
   font-weight: 600;
-  color: #34495e;
+  color: #1d3557;
 }
 
 .trip-form input {
-  padding: 12px 14px;
-  font-size: 15px;
-  border-radius: 8px;
-  border: 2px solid #d4d9f2;
-  background: #f6f8ff;
-  transition: 0.25s ease;
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 0.95rem;
+  color: #1e293b;
+  border-radius: 12px;
+  border: 1.5px solid rgba(21, 101, 192, 0.2);
+  background: rgba(255, 255, 255, 0.72);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
-/* Focus effect in color  */
+.trip-form input:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(21, 101, 192, 0.4);
+}
+
 .trip-form input:focus {
-  background: #eef3ff;
-  border-color: #5573f3;
-  box-shadow: 0 0 6px rgba(85, 115, 243, 0.35);
+  background: #ffffff;
+  border-color: #1565c0;
+  box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.14);
   outline: none;
 }
 
-/* ------- SUBMIT BUTTON ------- */
-.trip-form button,
 .add-trip-btn {
-  margin-top: 12px;
-  padding: 12px 16px;
-  font-size: 16px;
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding: 13px 20px;
+  font-size: 1rem;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: 50px;
   border: none;
   cursor: pointer;
-  color: white;
-  background: linear-gradient(135deg, #5573f3, #6b9bff);
-  transition: 0.3s ease;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1565c0, #0284c7);
+  box-shadow: 0 8px 20px rgba(21, 101, 192, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Hover effect */
-.trip-form button:hover,
 .add-trip-btn:hover {
-  background: linear-gradient(135deg, #445fd9, #588bff);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(85, 115, 243, 0.35);
+  box-shadow: 0 12px 24px rgba(21, 101, 192, 0.42);
 }
 
-/* ------- RESPONSIVE ------- */
-@media (max-width: 480px) {
+.add-trip-btn:active {
+  transform: scale(0.98);
+}
+
+.add-trip-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
   .add-trip-container {
-    padding: 20px;
+    width: 94%;
+    margin: 20px auto;
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+
+  .add-trip-title {
+    font-size: 1.2rem;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+
+  .trip-form {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .trip-form label {
+    margin-top: 6px;
+    font-size: 0.88rem;
+  }
+
+  .trip-form label:first-of-type {
+    margin-top: 0;
+  }
+
+  .add-trip-btn {
+    margin-top: 14px;
+    border-radius: 12px;
   }
 }

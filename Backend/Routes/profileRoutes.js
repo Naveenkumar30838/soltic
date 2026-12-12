@@ -210,29 +210,30 @@ router.get("/profile/:username/trips", async (req, res) => {
       [username]
     );
 
-    const today = new Date();
-
-    const upcoming = trips.filter(t => new Date(t.STARTDATE) > today);
-    const past = trips.filter(t => new Date(t.ENDDATE) < today);
-
-    // Helper function to format as YYYY-MM-DD
-    const formatDate = (dateString) => {
-      const date = new Date(dateString);
-      return date.toISOString().split("T")[0];
+    const formatDate = (dateValue) => {
+      const date = new Date(dateValue);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
     };
 
+    const todayStr = formatDate(new Date());
+
     // Format all trip date fields
-    const formatTrips = (arr) =>
-      arr.map(t => ({
-        ...t,
-        STARTDATE: formatDate(t.STARTDATE),
-        ENDDATE: formatDate(t.ENDDATE)
-      }));
+    const formattedTrips = trips.map(t => ({
+      ...t,
+      STARTDATE: formatDate(t.STARTDATE),
+      ENDDATE: formatDate(t.ENDDATE)
+    }));
+
+    const upcoming = formattedTrips.filter(t => t.ENDDATE >= todayStr);
+    const past = formattedTrips.filter(t => t.ENDDATE < todayStr);
 
     res.json({
       status: "success",
-      upcoming: formatTrips(upcoming),
-      past: formatTrips(past)
+      upcoming,
+      past
     });
 
   } catch (err) {

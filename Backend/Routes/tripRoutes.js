@@ -7,11 +7,12 @@ const router = express.Router();
 
 router.post("/trips", requireAuth, async (req, res) => {
   // Adds a new Trip in the Trips database 
-  
+  console.log('request came to / trips');
   try {
     const username = req.session.username;
 
     if (!username) {
+      console.log("request failed here " + 1);
       return res.json({ status: "not_logged_in" });
     }
 
@@ -26,6 +27,7 @@ router.post("/trips", requireAuth, async (req, res) => {
     } = req.body;
 
     const ID = `trip_${Date.now()}`;
+      console.log("request failed here " + 2);
 
     await conn.execute(
       `INSERT INTO TRIPS 
@@ -43,6 +45,7 @@ router.post("/trips", requireAuth, async (req, res) => {
         travellerscount
       ]
     );
+      console.log("request failed here " + 3);
 
     res.json({
       status: "success",
@@ -79,6 +82,8 @@ router.delete("/trips/:id", requireAuth, async (req, res) => {
       });
     }
 
+    await TripPlan.deleteOne({ tripId });
+
     res.json({
       status: "success",
       message: "Trip deleted successfully",
@@ -97,10 +102,11 @@ router.get('/trip/:id', requireAuth, async (req, res) => {
   try {
 
     const id = req.params.id;
+    const username = req.session.username;
 
     const [result] = await conn.execute(
-      'SELECT * FROM TRIPS WHERE ID = ?',
-      [id]
+      'SELECT * FROM TRIPS WHERE ID = ? AND USERNAME = ?',
+      [id, username]
     );
 
     if (result.length === 0) {
@@ -138,6 +144,10 @@ if (existingPlan) {
   ${JSON.stringify(tripDetails, null, 2)}
   `
 );
+
+generatedRoadmap = generatedRoadmap
+  .replace(/```(?:json)?/gi, "")
+  .trim();
 
 generatedRoadmap = JSON.parse(generatedRoadmap);
 
@@ -179,7 +189,16 @@ existingPlan = await TripPlan.create({
 router.get('/trip/:id/generate-plan',requireAuth,async (req , res)=>{
   try {
     const id = req.params.id;
-    const [result] = await conn.execute('SELECT * FROM TRIPS WHERE ID = ? ' , [id]);
+    const username = req.session.username;
+    const [result] = await conn.execute('SELECT * FROM TRIPS WHERE ID = ? AND USERNAME = ?' , [id, username]);
+
+    if (result.length === 0) {
+      return res.json({
+        status:"failed",
+        message:"Trip not found"
+      })
+    }
+
     res.json({
       status:"success",
       message:"Trip Details Fetched Successfully",
@@ -200,6 +219,7 @@ router.put("/trip/:id/edit-plan", requireAuth, async (req, res) => {
   try {
 
     const tripId = req.params.id;
+    const username = req.session.username;
     const { editPrompt } = req.body;
 
     if (!editPrompt) {
@@ -211,8 +231,8 @@ router.put("/trip/:id/edit-plan", requireAuth, async (req, res) => {
 
     // Fetch trip details
     const [tripRows] = await conn.execute(
-      "SELECT * FROM TRIPS WHERE ID = ?",
-      [tripId]
+      "SELECT * FROM TRIPS WHERE ID = ? AND USERNAME = ?",
+      [tripId, username]
     );
 
     if (tripRows.length === 0) {
@@ -237,27 +257,26 @@ router.put("/trip/:id/edit-plan", requireAuth, async (req, res) => {
     }
 
     // Ask Gemini to update roadmap
-    let updatedRoadmap = await getPlan(`
-Trip Details:
-${JSON.stringify(tripDetails, null, 2)}
+    let updatedRoadmap = await getPlan(`      
+      Trip Details:
+      ${JSON.stringify(tripDetails, null, 2)}
 
-Current Plan:
-${JSON.stringify(existingPlan.roadmap, null, 2)}
+      Current Plan:
+      ${JSON.stringify(existingPlan.roadmap, null, 2)}
 
-User Requested Changes:
-${editPrompt}
+      User Requested Changes:
+      ${editPrompt}
 
-Update the roadmap according to the user's changes.
+      Update the roadmap according to the user's changes.
 
-Preserve existing structure whenever possible.
+      Preserve existing structure whenever possible.
 
-Return ONLY valid JSON array.
-`);
+      Return ONLY valid JSON array.
+      `);
 
     // Clean Gemini response
     updatedRoadmap = updatedRoadmap
-      .replace(/```json/g, "")
-      .replace(/```/g, "")
+      .replace(/```(?:json)?/gi, "")
       .trim();
 
     updatedRoadmap = JSON.parse(updatedRoadmap);
@@ -270,7 +289,7 @@ Return ONLY valid JSON array.
 
     // Update MongoDB document
     existingPlan.roadmap = updatedRoadmap;
-    existingPlan.version += 1;
+    existingPlan.version = (existingPlan.version || 1) + 1;
     existingPlan.lastEditPrompt = editPrompt;
 
     await existingPlan.save();

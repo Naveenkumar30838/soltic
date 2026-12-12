@@ -16,6 +16,7 @@ const AddTrip = () => {
     cost: "",
     travellerscount: ""
   });
+  const [submitting, setSubmitting] = useState(false);
 
   // VERIFY SESSION
 
@@ -26,7 +27,7 @@ const AddTrip = () => {
           withCredentials: true,
         });
 
-        if (!res.data.authenticated) return navigate("/login");
+        if (!res.data?.authenticated) return navigate("/login");
       } catch (err) {
         return navigate("/login");
       }
@@ -43,20 +44,27 @@ const AddTrip = () => {
   // HANDLE SUBMIT
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     if (new Date(formData.enddate) < new Date(formData.startdate)) {
       alert("End date must be after start date");
       return;
     }
 
-    if (formData.travellerscount < 1) {
-      alert("Travellers count must be at least 1");
+    if (Number(formData.travellerscount) < 1) {
+      alert("Traveller count must be at least 1");
       return;
     }
 
+    setSubmitting(true);
     try {
       const res = await axios.post(`${BASE_URL}/trips`, formData, {
         withCredentials: true,
       });
+
+      if (res.data.status === "not_logged_in") {
+        return navigate("/login");
+      }
 
       if (res.data.status === "success") {
         navigate(`/profile/${res.data.username}`);
@@ -66,10 +74,13 @@ const AddTrip = () => {
     } catch (err) {
       console.error(err);
       alert("Server Error");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const today = new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   return (
     <div className="add-trip-container">
@@ -105,7 +116,7 @@ const AddTrip = () => {
           required
         />
 
-        <label>End Location</label>
+        <label>Destination</label>
         <input
           type="text"
           name="endloc"
@@ -124,18 +135,18 @@ const AddTrip = () => {
           required
         />
 
-        <label>Cost</label>
+        <label>Budget</label>
         <input
           type="number"
           name="cost"
           value={formData.cost}
           onChange={handleChange}
           min={0}
-          step={10}
+          step={1}
           required
         />
 
-        <label>Travellers Count</label>
+        <label>Traveller Count</label>
         <input
           type="number"
           name="travellerscount"
@@ -145,7 +156,9 @@ const AddTrip = () => {
           required
         />
 
-        <button type="submit" className="add-trip-btn">Save Trip</button>
+        <button type="submit" className="add-trip-btn" disabled={submitting}>
+          {submitting ? "Saving..." : "Save Trip"}
+        </button>
       </form>
     </div>
   );
